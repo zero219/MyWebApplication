@@ -1,41 +1,42 @@
+using Api;
+using Autofac;
+using Autofac.Core;
+using Autofac.Extensions.DependencyInjection;
+using AutoMapper;
+using Bll;
+using Common.IdentityAuth;
+using Common.Middleware;
+using Common.RabbitMQ;
+using Common.Redis;
+using Entity.Dapper;
 using Entity.Data;
+using Entity.Models.IdentityModels;
+using Marvin.Cache.Headers;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using System;
-using Autofac.Extensions.DependencyInjection;
-using Microsoft.AspNetCore.Builder;
-using Autofac;
-using Api;
-using System.Threading.Tasks;
-using Common.Middleware;
-using Autofac.Core;
-using Marvin.Cache.Headers;
-using Bll;
-using Common.IdentityAuth;
-using Entity.Models.IdentityModels;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Newtonsoft.Json.Serialization;
 using Swashbuckle.AspNetCore.Filters;
-using System.IO;
-using System.Reflection;
-using System.Text;
-using AutoMapper;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using System;
 using System.Collections.Generic;
-using Microsoft.AspNetCore.Http;
-using Common.Redis;
-using System.Runtime.Loader;
+using System.IO;
 using System.Linq;
-using Microsoft.Extensions.Options;
-using Common.RabbitMQ;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Text;
+using System.Threading.Tasks;
 
 public class Program
 {
@@ -176,6 +177,11 @@ public class Program
             var resolver = serviceProvider.GetRequiredService<ISqlConnectionResolver>();
             options.UseSqlite(resolver.GetConnection());
         });
+
+        string sqliteConn = builder.Configuration.GetConnectionString("DefaultConnection");
+
+        // ×¢ÈëÎªµ¥Àý
+        builder.Services.AddSingleton(new SqliteConnectionData(sqliteConn));
         #endregion
 
         #region Identity

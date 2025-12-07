@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Dal
 {
-    public class BaseRepository<TEntity> : IBaseRepository<TEntity> where TEntity : class, new()
+    public class BaseRepository<TEntity> : IBaseRepository<TEntity>,IDisposable where TEntity : class, new()
     {
         private readonly RoutineDbContext _context;
 

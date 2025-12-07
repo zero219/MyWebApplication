@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace Entity.Models.Seckill
 {
+    [Table("SeckillVouchers")]
     public class SeckillVoucher
     {
         public int Id { get; set; }
