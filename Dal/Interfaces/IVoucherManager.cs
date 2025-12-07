@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace IDal
+namespace Dal.Interfaces
 {
-    public interface ISeckillVoucherManager : IBaseRepository<SeckillVoucher>
+    public interface IVoucherManager : IBaseRepository<Voucher>
     {
     }
 }

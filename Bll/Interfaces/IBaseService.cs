@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IBll
+namespace Bll.Interfaces
 {
     public interface IBaseService<T> where T : class, new()
     {

@@ -1,6 +1,6 @@
-﻿using Common.Helpers;
-using IBll;
-using IDal;
+﻿using Bll.Interfaces;
+using Common.Helpers;
+using Dal.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;

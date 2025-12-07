@@ -10,9 +10,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
+    <ProjectReference Include="..\Dal\Dal.csproj" />
     <ProjectReference Include="..\Entity\Entity.csproj" />
-    <ProjectReference Include="..\IBll\IBll.csproj" />
-    <ProjectReference Include="..\IDal\IDal.csproj" />
   </ItemGroup>
 
 </Project>

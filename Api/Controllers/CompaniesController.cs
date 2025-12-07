@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using Entity.Models;
-using IBll;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +18,7 @@ using Common.ActionAttributes;
 using Marvin.Cache.Headers;
 using Microsoft.AspNetCore.Authorization;
 using Entity.Dtos.CompaniesDtos;
+using Bll.Interfaces;
 
 namespace Api.Controllers
 {

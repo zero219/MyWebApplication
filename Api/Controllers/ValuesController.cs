@@ -1,6 +1,6 @@
-﻿using Entity.Data;
+﻿using Bll.Interfaces;
+using Entity.Data;
 using Entity.Models.Seckill;
-using IBll;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

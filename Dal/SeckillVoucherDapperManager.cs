@@ -1,7 +1,7 @@
-﻿using Entity.Dapper;
+﻿using Dal.Interfaces;
+using Entity.Dapper;
 using Entity.Data;
 using Entity.Models.Seckill;
-using IDal;
 using System;
 using System.Collections.Generic;
 using System.Text;

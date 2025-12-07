@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace IBll
+namespace Bll.Interfaces
 {
     public interface IPropertyCheckerService
     {

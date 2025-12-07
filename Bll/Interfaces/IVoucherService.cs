@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace IDal
+namespace Bll.Interfaces
 {
-    public interface IVoucherOrderManager : IBaseRepository<VoucherOrder>
+    public interface IVoucherService : IBaseService<Voucher>
     {
     }
 }

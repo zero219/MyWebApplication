@@ -5,7 +5,7 @@ using System.Text;
 using System.Linq;
 using System.Linq.Expressions;
 
-namespace IBll
+namespace Bll.Interfaces
 {
     public interface IEmployeeService : IBaseService<Employee>
     {

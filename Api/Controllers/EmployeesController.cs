@@ -1,5 +1,4 @@
 ﻿using Entity.Dtos;
-using IBll;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +11,7 @@ using Entity.Models;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Authorization;
 using Entity.Dtos.EmployeesDtos;
+using Bll.Interfaces;
 
 namespace Api.Controllers
 {

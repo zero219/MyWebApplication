@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IBll
+namespace Bll.Interfaces
 {
     public interface ISignService : IBaseService<Sign>
     {

@@ -1,6 +1,6 @@
-﻿using Entity.Models.Seckill;
-using IBll;
-using IDal;
+﻿using Bll.Interfaces;
+using Dal.Interfaces;
+using Entity.Models.Seckill;
 using System;
 using System.Collections.Generic;
 using System.Linq;

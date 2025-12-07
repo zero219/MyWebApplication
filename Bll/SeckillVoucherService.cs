@@ -1,9 +1,6 @@
 ﻿using Common.Redis;
 using Entity.Models.Seckill;
-using IBll;
-using IDal;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting;
+using Dal.Interfaces;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -13,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Entity.Dtos.SeckillVoucherDto;
+using Bll.Interfaces;
 
 namespace Bll
 {

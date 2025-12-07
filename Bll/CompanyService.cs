@@ -1,9 +1,9 @@
-﻿using Common.Helpers;
+﻿using Bll.Interfaces;
+using Common.Helpers;
 using Common.ResourcesParameters;
+using Dal.Interfaces;
 using Entity.Dtos;
 using Entity.Models;
-using IBll;
-using IDal;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;

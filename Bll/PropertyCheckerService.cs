@@ -1,4 +1,4 @@
-﻿using IBll;
+﻿using Bll.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Reflection;

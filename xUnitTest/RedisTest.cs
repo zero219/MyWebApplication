@@ -1,6 +1,5 @@
 ﻿using Common.Redis;
 using Entity.Models;
-using IBll;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -9,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 using Xunit.Abstractions;
+using Bll.Interfaces;
 
 namespace xUnitTest
 {

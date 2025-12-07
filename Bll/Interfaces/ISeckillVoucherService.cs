@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace IBll
+namespace Bll.Interfaces
 {
     public interface ISeckillVoucherService : IBaseService<SeckillVoucher>
     {

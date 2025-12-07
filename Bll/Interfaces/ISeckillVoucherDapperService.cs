@@ -5,9 +5,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IDal
+namespace Bll.Interfaces
 {
-    public interface ISeckillVoucherDapperManager : IBaseDapperRepository<SeckillVoucher>
+    public interface ISeckillVoucherDapperService
     {
+        Task<SeckillVoucher> GetSeckillVoucherAsync(int id);
     }
 }

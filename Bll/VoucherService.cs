@@ -1,9 +1,9 @@
 ﻿using Entity.Models.Seckill;
-using IBll;
-using IDal;
+using Bll.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Dal.Interfaces;
 
 namespace Bll
 {

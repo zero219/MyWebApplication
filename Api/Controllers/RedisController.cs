@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
+using Bll.Interfaces;
 using Common.Redis;
 using Entity.Dtos;
 using Entity.Dtos.SeckillVoucherDto;
 using Entity.Models;
-using IBll;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

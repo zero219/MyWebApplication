@@ -7,7 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
     <ProjectReference Include="..\Entity\Entity.csproj" />
-    <ProjectReference Include="..\IDal\IDal.csproj" />
   </ItemGroup>
 
   

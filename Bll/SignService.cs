@@ -1,7 +1,7 @@
-﻿using Common.Redis;
+﻿using Bll.Interfaces;
+using Common.Redis;
+using Dal.Interfaces;
 using Entity.Models;
-using IBll;
-using IDal;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;

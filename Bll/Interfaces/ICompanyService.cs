@@ -10,7 +10,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IBll
+namespace Bll.Interfaces
 {
     public interface ICompanyService : IBaseService<Company>
     {

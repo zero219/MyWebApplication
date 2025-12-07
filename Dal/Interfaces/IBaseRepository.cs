@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace IDal
+namespace Dal.Interfaces
 {
     public interface IBaseRepository<TEntity> where TEntity : class, new()
     {
