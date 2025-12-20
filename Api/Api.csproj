@@ -21,8 +21,6 @@
   
   <ItemGroup>
     <ProjectReference Include="..\Bll\Bll.csproj" />
-    <ProjectReference Include="..\Common\Common.csproj" />
-    <ProjectReference Include="..\Dal\Dal.csproj" />
   </ItemGroup>
   
   <ItemGroup>
