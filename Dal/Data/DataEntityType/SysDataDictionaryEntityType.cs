@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Entity.DataEntityType
+namespace Dal.Data.DataEntityType
 {
     public class SysDataDictionaryEntityType
     {

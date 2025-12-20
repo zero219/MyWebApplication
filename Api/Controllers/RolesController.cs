@@ -1,5 +1,4 @@
-﻿using Entity.Data;
-using Entity.Dtos.ClaimsDto;
+﻿using Dal.Data;
 using Entity.Dtos.RolesDtos;
 using Entity.Dtos.UsersDtos;
 using Entity.Models.IdentityModels;

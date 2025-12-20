@@ -6,24 +6,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Security.Claims;
-using System.IdentityModel.Tokens.Jwt;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Entity.Dtos;
 using Microsoft.AspNetCore.Identity;
 using Entity.Models.IdentityModels;
-using Common.Log4net;
-using Newtonsoft.Json;
-using log4net.Core;
 using Microsoft.Extensions.Logging;
 using Common.Redis;
 using Microsoft.EntityFrameworkCore;
-using Entity.Data;
+using Dal.Data;
 using Entity.Dtos.UsersDtos;
 using Microsoft.Extensions.Caching.Memory;
 using Common.Jwt;
-using System.Linq.Dynamic.Core.Tokenizer;
 
 namespace Api.Controllers
 {

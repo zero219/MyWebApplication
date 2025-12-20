@@ -1,5 +1,5 @@
 ﻿using Dal.Interfaces;
-using Entity.Data;
+using Dal.Data;
 using Entity.Models.Seckill;
 using System;
 using System.Collections.Generic;

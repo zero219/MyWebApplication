@@ -1,4 +1,4 @@
-﻿using Entity.DataEntityType;
+﻿using Dal.Data.DataEntityType;
 using Entity.Models;
 using Entity.Models.Seckill;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +9,7 @@ using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Entity.Data
+namespace Dal.Data
 {
     public class OtherDbContext : DbContext
     {

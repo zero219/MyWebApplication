@@ -1,5 +1,5 @@
 ﻿using Bll.Interfaces;
-using Entity.Data;
+using Dal.Data;
 using Entity.Models.Seckill;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;

@@ -1,6 +1,4 @@
-using Api;
 using Autofac;
-using Autofac.Core;
 using Autofac.Extensions.DependencyInjection;
 using AutoMapper;
 using Bll;
@@ -8,8 +6,8 @@ using Common.IdentityAuth;
 using Common.Middleware;
 using Common.RabbitMQ;
 using Common.Redis;
-using Entity.Dapper;
-using Entity.Data;
+using Dal.Dapper;
+using Dal.Data;
 using Entity.Models.IdentityModels;
 using Marvin.Cache.Headers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;

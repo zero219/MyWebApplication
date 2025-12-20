@@ -1,7 +1,7 @@
 ﻿
 using Common.Helpers;
 using Dal.Interfaces;
-using Entity.Data;
+using Dal.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

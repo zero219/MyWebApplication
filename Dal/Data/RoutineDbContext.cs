@@ -8,9 +8,9 @@ using Microsoft.AspNetCore.Identity;
 using Entity.Models.IdentityModels;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Entity.Models.Seckill;
-using Entity.DataEntityType;
+using Dal.Data.DataEntityType;
 
-namespace Entity.Data
+namespace Dal.Data
 {
     public class RoutineDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string,
         ApplicationUserClaim, ApplicationUserRole, ApplicationUserLogin,

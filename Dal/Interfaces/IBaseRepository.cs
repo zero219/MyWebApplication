@@ -1,5 +1,5 @@
 ﻿using Common.Helpers;
-using Entity.Data;
+using Dal.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;

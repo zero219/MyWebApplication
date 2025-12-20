@@ -1,6 +1,6 @@
 ﻿using Dal.Interfaces;
-using Entity.Dapper;
-using Entity.Data;
+using Dal.Dapper;
+using Dal.Data;
 using Entity.Models.Seckill;
 using System;
 using System.Collections.Generic;

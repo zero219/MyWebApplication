@@ -1,7 +1,7 @@
 ﻿
+using Dal.Dapper;
 using Dal.Interfaces;
 using Dapper;
-using Entity.Dapper;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
