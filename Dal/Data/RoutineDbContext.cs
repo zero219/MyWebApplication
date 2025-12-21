@@ -158,7 +158,8 @@ namespace Dal.Data
                 TwoFactorEnabled = false,
                 PhoneNumber = "001",
                 PhoneNumberConfirmed = false,
-                SecurityStamp = "SFLV3VE5FQGPDFVMYEUIZSP6GNHWQBQ6"
+                SecurityStamp = "SFLV3VE5FQGPDFVMYEUIZSP6GNHWQBQ6",
+                ConcurrencyStamp = Guid.NewGuid().ToString()
             };
             var ph = new PasswordHasher<ApplicationUser>();
             applicationUser.PasswordHash = ph.HashPassword(applicationUser, "zzc123");
@@ -198,6 +199,7 @@ namespace Dal.Data
                 Id = "cd2fd2f8-c589-49c4-9159-bc470ae66c8d",
                 Name = "管理员",
                 NormalizedName = "Admin".ToUpper(),//规范名称
+                ConcurrencyStamp = Guid.NewGuid().ToString()
             });
             //主外键关联
             modelBuilder.Entity<ApplicationRole>(b =>

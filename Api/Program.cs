@@ -71,13 +71,7 @@ public class Program
         });
 
         // 使用log4net
-        builder.Host.ConfigureLogging((hostBuidleContext, loggingBuilder) =>
-        {
-            //过滤掉System和Microsoft开头的命名空间下的组件产生的警告级别一下的日志
-            loggingBuilder.AddFilter("Microsoft", LogLevel.Warning);
-            loggingBuilder.AddFilter("System", LogLevel.Warning);
-            loggingBuilder.AddLog4Net();
-        });
+        builder.Logging.AddFilter("Microsoft", LogLevel.Warning).AddFilter("System", LogLevel.Warning).AddLog4Net();
 
         // 注册自定义异常捕捉中间件
         builder.Services.AddTransient<ExceptionHandlingMiddleware>();
@@ -86,17 +80,22 @@ public class Program
         builder.Services.AddScoped<TenantInfo>();
         builder.Services.AddScoped<ISqlConnectionResolver, HttpHeaderSqlConnectionResolver>();
 
-        builder.Services.AddHttpCacheHeaders(expires =>//过期模型
+        // 缓存头配置
+        builder.Services.AddHttpCacheHeaders(expires =>
         {
+            #region 过期设置
             //过期时间
             expires.MaxAge = 120;
             //私有的
             expires.CacheLocation = CacheLocation.Private;
+            #endregion
         },
-        validation =>//验证模型
+        validation =>
         {
+            #region 验证模型
             //响应过期必须重新验证
             validation.MustRevalidate = true;
+            #endregion
         });
 
         builder.Services.AddControllers(setup =>
@@ -116,7 +115,7 @@ public class Program
             //支持json格式,json与xml顺序不同,返回优先级也不同
             setup.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
         })
-        .AddXmlDataContractSerializerFormatters()//支持xml格式3.x以上写法,建议使用3.x写法,支持类型更多
+        .AddXmlDataContractSerializerFormatters()
         .ConfigureApiBehaviorOptions(setup =>
         {
             //自定义api错误
@@ -173,7 +172,7 @@ public class Program
         builder.Services.AddDbContext<RoutineDbContext>((serviceProvider, options) =>
         {
             var resolver = serviceProvider.GetRequiredService<ISqlConnectionResolver>();
-            options.UseSqlite(resolver.GetConnection());
+            options.UseSqlite(resolver.GetConnection()).EnableSensitiveDataLogging();
         });
 
         string sqliteConn = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -185,7 +184,10 @@ public class Program
         #region Identity
 
         #region 注册Identity服务
-        builder.Services.AddIdentity<ApplicationUser, ApplicationRole>().AddEntityFrameworkStores<RoutineDbContext>();
+        builder.Services
+            .AddIdentity<ApplicationUser, ApplicationRole>()
+            .AddEntityFrameworkStores<RoutineDbContext>()
+            .AddDefaultTokenProviders();
         #endregion
 
         #region Identity设置
@@ -257,7 +259,7 @@ public class Program
             c.SwaggerDoc("v1", new OpenApiInfo
             {
                 Version = "v1",
-                Title = $"{apiName} 接口文档——Net6",
+                Title = $"{apiName} 接口文档——Asp.Net8",
                 Description = $"{apiName} HTTP API V1",
                 TermsOfService = new Uri("https://www.cnblogs.com/-zzc/"),
                 Contact = new OpenApiContact
@@ -364,19 +366,31 @@ public class Program
         {
             app.UseDeveloperExceptionPage();
         }
+        else
+        {
+            // 自定义中间件，用于捕捉全局异常
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
+        }
+        
+        // 路由中间件
+        app.UseRouting();
 
-        // 自定义中间件，用于捕捉全局异常
-        app.UseMiddleware<ExceptionHandlingMiddleware>();
+        // 跨域中间件
+        app.UseCors("any");
+        
+        // 认证中间件
+        app.UseAuthentication();
+        // 授权中间件
+        app.UseAuthorization();
+
         // 多租户中间件
         app.UseMiddleware<TenantInfoMiddleware>();
 
-        #region ETAG缓存中间件
-        // app.UseHttpCacheHeaders();
-        #endregion
+        // ETAG缓存中间件
+        //app.UseHttpCacheHeaders();
 
-        #region 响应缓存中间件
+        // 响应缓存中间件
         app.UseResponseCaching();
-        #endregion
 
         #region Swagger
         // 启用Swagger中间件
@@ -391,18 +405,6 @@ public class Program
             // c.RoutePrefix = string.Empty;
         });
         #endregion
-
-        // 路由中间件
-        app.UseRouting();
-
-        #region 跨域中间件
-        app.UseCors("any");
-        #endregion
-
-        // 认证中间件
-        app.UseAuthentication();
-        // 授权中间件
-        app.UseAuthorization();
 
         app.MapControllers();
 
