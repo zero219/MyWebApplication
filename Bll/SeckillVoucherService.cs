@@ -32,8 +32,7 @@ namespace Bll
             _redisCacheManager = redisCacheManager;
         }
 
-        #region MyRegion
-
+        #region BackgroundServiceStart启动时执行的方法
         public async Task TaskWorkAsync(CancellationToken stoppingToken)
         {
             Console.WriteLine($"{DateTime.Now}");
@@ -75,7 +74,7 @@ namespace Bll
                         {
                             // 减库存
                             seckillVoucher.Stock = seckillVoucher.Stock - 1;
-                            await _seckillVoucherManager.UpdateAsync(seckillVoucher);
+                            _seckillVoucherManager.Update(seckillVoucher);
 
                             var voucherOrder = new VoucherOrder();
                             voucherOrder.Id = voucherOrders.Id;

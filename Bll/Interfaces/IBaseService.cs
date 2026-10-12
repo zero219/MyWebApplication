@@ -23,11 +23,7 @@ namespace Bll.Interfaces
 
         IQueryable<T> LoadEntities(Expression<Func<T, bool>> whereLambda);
 
-        Task<IQueryable<T>> LoadEntitiesAsync(Expression<Func<T, bool>> whereLambda);
-
         IQueryable<T> LoadEntitiesAll(string entity);
-
-        Task<IQueryable<T>> LoadEntitiesAllAsync(string entity);
 
         PageList<T> LoadPage(int pageIndex, int pageSize, Expression<Func<T, bool>> whereLambda, string orderby, Dictionary<string, PropertyMappingValue> keyValuePairs);
 

@@ -17,19 +17,11 @@ namespace Dal.Interfaces
 
         void Update(TEntity entity);
 
-        Task UpdateAsync(TEntity entity);
-
         void Delete(TEntity entity);
-
-        Task DeleteAsync(TEntity entity);
 
         IQueryable<TEntity> GetAll(string str);
 
-        Task<IQueryable<TEntity>> GetAllAsync(string str);
-
         IQueryable<TEntity> GetByWhere(Expression<Func<TEntity, bool>> where);
-
-        Task<IQueryable<TEntity>> GetByWhereAsync(Expression<Func<TEntity, bool>> where);
 
         Task<TEntity> GetByWhereFirstOrDefaultAsync(Expression<Func<TEntity, bool>> where);
 

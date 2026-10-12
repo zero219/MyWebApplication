@@ -277,14 +277,25 @@ namespace Common.Redis
         /// <returns></returns>
         public long NextId(string keyPrefix)
         {
-            //生成时间戳
-            long nowTime = (DateTime.Now.ToUniversalTime().Ticks - 621355968000000000) / 10000000;
+            var now = DateTime.UtcNow;
+
+            // Unix timestamp (seconds)
+            long nowTime = (now.Ticks - 621355968000000000) / 10_000_000;
             long timeStamp = nowTime - BeginTimestamp;
-            // 获取日期
-            string date = DateTime.Now.ToString("yyyy:MM:dd");
-            // 自增长
-            long count = _db.StringIncrement(DataKey("icr:") + keyPrefix + ":" + date);
-            return timeStamp << CountBits | count;
+
+            string date = now.ToString("yyyy:MM:dd");
+
+            string redisKey = DataKey("icr:") + keyPrefix + ":" + date;
+            long count = _db.StringIncrement(redisKey);
+            _db.KeyExpire(redisKey, TimeSpan.FromDays(2));
+
+            long maxCount = (1L << CountBits) - 1;
+            if (count > maxCount)
+            {
+                throw new Exception("ID序列溢出");
+            }
+
+            return (timeStamp << CountBits) | count;
         }
 
         #endregion

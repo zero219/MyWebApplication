@@ -47,10 +47,10 @@ namespace Bll
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
-        public Task<bool> EditEntityAsync(T entity)
+        public async Task<bool> EditEntityAsync(T entity)
         {
-            _repository.UpdateAsync(entity);
-            return _repository.SaveAsync();
+            _repository.Update(entity);
+            return await _repository.SaveAsync();
         }
 
         /// <summary>
@@ -69,10 +69,10 @@ namespace Bll
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
-        public Task<bool> DeleteEntityAsync(T entity)
+        public async Task<bool> DeleteEntityAsync(T entity)
         {
-            _repository.DeleteAsync(entity);
-            return _repository.SaveAsync();
+            _repository.Delete(entity);
+            return await _repository.SaveAsync();
         }
 
         /// <summary>
@@ -86,16 +86,6 @@ namespace Bll
         }
 
         /// <summary>
-        /// 查询(异步)
-        /// </summary>
-        /// <param name="whereLambda"></param>
-        /// <returns></returns>
-        public Task<IQueryable<T>> LoadEntitiesAsync(Expression<Func<T, bool>> whereLambda)
-        {
-            return _repository.GetByWhereAsync(whereLambda);
-        }
-
-        /// <summary>
         /// 查询不带条件
         /// </summary>
         /// <param name="entity"></param>
@@ -103,16 +93,6 @@ namespace Bll
         public IQueryable<T> LoadEntitiesAll(string entity = "")
         {
             return _repository.GetAll(entity);
-        }
-
-        /// <summary>
-        /// 查询不带条件(异步)
-        /// </summary>
-        /// <param name="entity"></param>
-        /// <returns></returns>
-        public Task<IQueryable<T>> LoadEntitiesAllAsync(string entity)
-        {
-            return _repository.GetAllAsync(entity);
         }
 
         /// <summary>

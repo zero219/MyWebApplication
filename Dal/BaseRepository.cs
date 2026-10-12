@@ -54,39 +54,12 @@ namespace Dal
         }
 
         /// <summary>
-        /// 修改(异步)
-        /// </summary>
-        /// <param name="entity"></param>
-        /// <returns></returns>
-        public Task UpdateAsync(TEntity entity)
-        {
-            //修改全部属性
-            return Task.Run(() =>
-            {
-                _context.Entry(entity).State = EntityState.Modified;
-            });
-        }
-
-        /// <summary>
         /// 删除
         /// </summary>
         /// <param name="entity"></param>
         public void Delete(TEntity entity)
         {
             _context.Entry<TEntity>(entity).State = EntityState.Deleted;
-        }
-
-        /// <summary>
-        /// 删除(异步)
-        /// </summary>
-        /// <param name="entity"></param>
-        /// <returns></returns>
-        public Task DeleteAsync(TEntity entity)
-        {
-            return Task.Run(() =>
-            {
-                _context.Entry<TEntity>(entity).State = EntityState.Deleted;
-            });
         }
 
         /// <summary>
@@ -100,23 +73,6 @@ namespace Dal
         }
 
         /// <summary>
-        /// 获取全部数据(异步)
-        /// </summary>
-        /// <param name="str"></param>
-        /// <returns></returns>
-        public Task<IQueryable<TEntity>> GetAllAsync(string str)
-        {
-            return string.IsNullOrEmpty(str) ? (Task<IQueryable<TEntity>>)Task.Run(() =>
-            {
-                _context.Set<TEntity>().AsQueryable();
-            }) : (Task<IQueryable<TEntity>>)Task.Run(() =>
-            {
-                _context.Set<TEntity>().Include(str).AsQueryable();
-
-            });
-        }
-
-        /// <summary>
         /// 条件查询
         /// </summary>
         /// <param name="where"></param>
@@ -124,19 +80,6 @@ namespace Dal
         public IQueryable<TEntity> GetByWhere(Expression<Func<TEntity, bool>> where)
         {
             return _context.Set<TEntity>().Where<TEntity>(where).AsQueryable();
-        }
-
-        /// <summary>
-        /// 条件查询(异步)
-        /// </summary>
-        /// <param name="where"></param>
-        /// <returns></returns>
-        public Task<IQueryable<TEntity>> GetByWhereAsync(Expression<Func<TEntity, bool>> where)
-        {
-            return (Task<IQueryable<TEntity>>)Task.Run(() =>
-            {
-                _context.Set<TEntity>().Where<TEntity>(where).AsQueryable();
-            });
         }
 
         /// <summary>
