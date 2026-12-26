@@ -16,6 +16,7 @@ using Microsoft.EntityFrameworkCore;
 using Dal.Data;
 using Entity.Dtos.UsersDtos;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using Common.Jwt;
 
 namespace Api.Controllers
@@ -43,13 +44,19 @@ namespace Api.Controllers
 
         private readonly RoutineDbContext _dbContext;
 
+        /// <summary>
+        /// JWT 配置(密钥、颁发者、接收者、有效期),由启动期校验过
+        /// </summary>
+        private readonly JwtTokenOptions _jwtOptions;
+
         public AuthenticateController(IConfiguration configuration,
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             RoleManager<ApplicationRole> roleManager,
             RoutineDbContext dbContext,
             ILogger<AuthenticateController> logger,
-            IRedisCacheManager redisCacheManager)
+            IRedisCacheManager redisCacheManager,
+            IOptions<JwtTokenOptions> jwtOptions)
         {
             _logger = logger;
             _redisCacheManager = redisCacheManager;
@@ -58,7 +65,7 @@ namespace Api.Controllers
             _signInManager = signInManager;
             _roleManager = roleManager;
             _dbContext = dbContext;
-
+            _jwtOptions = jwtOptions?.Value ?? throw new ArgumentNullException(nameof(jwtOptions));
         }
 
         /// <summary>
@@ -104,13 +111,6 @@ namespace Api.Controllers
             {
                 return BadRequest();
             }
-            //jwt签名
-            string secret = _configuration["JwtTokenManagement:Secret"];
-            //颁发者
-            string issuer = _configuration["JwtTokenManagement:Issuer"];
-            //接收者
-            string audience = _configuration["JwtTokenManagement:Audience"];
-
             var user = await _userManager.FindByNameAsync(loginDto.UserName);
             if (user == null)
             {
@@ -119,13 +119,13 @@ namespace Api.Controllers
 
             var claim = GetUserInfo(user.Id).Result;
 
-            var newAccessToken = JwtHelper.GenerateAccessToken(issuer, audience, secret, claim);
+            var newAccessToken = JwtHelper.GenerateAccessToken(_jwtOptions, claim);
 
             var newRefreshToken = JwtHelper.GenerateRefreshToken();
 
             var applicationUserToken = await _dbContext.UserTokens.Where(x => x.UserId == user.Id).FirstOrDefaultAsync();
-            // 过期时间戳
-            var expires = DateTimeOffset.UtcNow.AddSeconds(1800).ToUnixTimeMilliseconds();
+            // RefreshToken 过期时间戳(毫秒)。有效期由配置决定,默认 7 天
+            var expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenLifetimeDays).ToUnixTimeMilliseconds();
             if (applicationUserToken == null)
             {
                 ApplicationUserToken userToken = new ApplicationUserToken()
@@ -153,6 +153,7 @@ namespace Api.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("refresh")]
+        [AllowAnonymous]// 传进来的是已过期的 AccessToken,必须允许匿名,否则会被鉴权中间件先拦成 401
         public async Task<IActionResult> Refresh()
         {
             var accessToken = HttpContext.Request.Headers.Authorization.ToString();
@@ -163,15 +164,9 @@ namespace Api.Controllers
             }
             // 去掉Bearer
             accessToken = accessToken.Replace("Bearer ", null);
-            //jwt签名
-            string secret = _configuration["JwtTokenManagement:Secret"];
-            //颁发者
-            string issuer = _configuration["JwtTokenManagement:Issuer"];
-            //接收者
-            string audience = _configuration["JwtTokenManagement:Audience"];
 
             // 验证过期的accessToken
-            var principal = JwtHelper.GetPrincipalFromExpiredToken(accessToken, issuer, audience, secret);
+            var principal = JwtHelper.GetPrincipalFromExpiredToken(accessToken, _jwtOptions);
             // 如果 Refresh Token 无效，返回错误响应
             if (principal == null)
             {
@@ -201,12 +196,14 @@ namespace Api.Controllers
             }
 
             // 如果 Refresh Token 有效，生成新的 Access Token 和 Refresh Token
-            var newAccessToken = JwtHelper.GenerateAccessToken(issuer, audience, secret, GetUserInfo(user.Id).Result);
+            var newAccessToken = JwtHelper.GenerateAccessToken(_jwtOptions, GetUserInfo(user.Id).Result);
 
             var newRefreshToken = JwtHelper.GenerateRefreshToken();
 
-            // 更新存储
+            // 更新存储。RefreshToken 轮换后有效期同步顺延(滑动过期),
+            // 否则新令牌沿用旧的 Expires,到期后用户仍然得重新登录。
             applicationUserToken.Value = newRefreshToken;
+            applicationUserToken.Expires = DateTimeOffset.UtcNow.AddDays(_jwtOptions.RefreshTokenLifetimeDays).ToUnixTimeMilliseconds();
             _dbContext.UserTokens.Update(applicationUserToken);
             await _dbContext.SaveChangesAsync();
 
@@ -241,14 +238,8 @@ namespace Api.Controllers
                 }
                 // 去掉Bearer
                 token = token.Replace("Bearer ", null);
-                //jwt签名
-                string secret = _configuration["JwtTokenManagement:Secret"];
-                //颁发者
-                string issuer = _configuration["JwtTokenManagement:Issuer"];
-                //接收者
-                string audience = _configuration["JwtTokenManagement:Audience"];
 
-                var principal = JwtHelper.VerifyToken(token, issuer, audience, secret);
+                var principal = JwtHelper.VerifyToken(token, _jwtOptions);
                 if (principal == null)
                 {
                     return Unauthorized("Token验证不通过");

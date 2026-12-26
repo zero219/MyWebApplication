@@ -19,20 +19,24 @@ namespace Common.Jwt
         /// <summary>
         /// 生成accessToken
         /// </summary>
-        /// <param name="issuer"></param>
-        /// <param name="audience"></param>
-        /// <param name="secret"></param>
-        /// <param name="claimList"></param>
+        /// <param name="options">JWT 配置,含密钥、颁发者、接收者与有效期</param>
+        /// <param name="claimList">业务声明</param>
         /// <returns></returns>
-        public static string GenerateAccessToken(string issuer, string audience, string secret, List<Claim> claimList)
+        /// <exception cref="ArgumentNullException">配置为空时抛出</exception>
+        public static string GenerateAccessToken(JwtTokenOptions options, List<Claim> claimList)
         {
-            if (string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(audience) || string.IsNullOrEmpty(secret))
+            if (options == null)
             {
-                return "请填写所需的参数";
+                throw new ArgumentNullException(nameof(options));
+            }
+            if (string.IsNullOrEmpty(options.Issuer) || string.IsNullOrEmpty(options.Audience) || string.IsNullOrEmpty(options.Secret))
+            {
+                throw new ArgumentException("JWT 配置不完整:Issuer、Audience、Secret 都不能为空", nameof(options));
             }
             var time = DateTime.Now;
             var nowTime = new DateTimeOffset(time).ToUnixTimeSeconds();
-            var expiraTime = new DateTimeOffset(time.AddDays(7)).ToUnixTimeSeconds();
+            // 过期时间由配置决定,不再硬编码 7 天 —— AccessToken 无法主动作废,有效期必须短
+            var expiraTime = new DateTimeOffset(time.AddMinutes(options.AccessTokenLifetimeMinutes)).ToUnixTimeSeconds();
             var newclaimList = new List<Claim>
             {
                 //sub (subject)：主题
@@ -43,12 +47,12 @@ namespace Common.Jwt
                 new Claim(JwtRegisteredClaimNames.Iat,$"{nowTime}"),
                 //nbf (Not Before)：生效时间
                 new Claim(JwtRegisteredClaimNames.Nbf,$"{nowTime}") ,
-                //exp (expiration time)：过期时间，这个过期时间必须要大于签发时间,过期时间1000秒
+                //exp (expiration time)：过期时间，这个过期时间必须要大于签发时间
                 new Claim (JwtRegisteredClaimNames.Exp,$"{expiraTime}"),
                 //iss (issuer)：签发人
-                new Claim(JwtRegisteredClaimNames.Iss,issuer),
+                new Claim(JwtRegisteredClaimNames.Iss,options.Issuer),
                 //aud (audience)：受众,接收jwt的一方
-                new Claim(JwtRegisteredClaimNames.Aud,audience),
+                new Claim(JwtRegisteredClaimNames.Aud,options.Audience),
             };
             // 不为空就添加
             if (claimList != null && claimList.Count > 0)
@@ -58,7 +62,7 @@ namespace Common.Jwt
             // 加密算法
             var sig = SecurityAlgorithms.HmacSha256;
             //秘钥
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
+            var key = options.GetSigningKey();
             //身份验证
             var creds = new SigningCredentials(key, sig);
             //创建jwtToken
@@ -84,13 +88,14 @@ namespace Common.Jwt
         }
 
         /// <summary>
-        /// 验证accessToken
+        /// 验证accessToken(允许已过期,用于刷新令牌流程)
         /// </summary>
         /// <param name="token">accessToken</param>
-        /// <returns></returns>
-        public static ClaimsPrincipal GetPrincipalFromExpiredToken(string token, string issuer, string audience, string secret)
+        /// <param name="options">JWT 配置</param>
+        /// <returns>校验通过返回声明主体,否则返回 null</returns>
+        public static ClaimsPrincipal GetPrincipalFromExpiredToken(string token, JwtTokenOptions options)
         {
-            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(audience) || string.IsNullOrEmpty(secret))
+            if (string.IsNullOrEmpty(token) || options == null)
             {
                 return null;
             }
@@ -100,11 +105,11 @@ namespace Common.Jwt
                 var principal = tokenHandler.ValidateToken(token, new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(secret)),
+                    IssuerSigningKey = options.GetSigningKey(),
                     ValidateIssuer = true,
                     ValidateAudience = true,
-                    ValidIssuer = issuer, // 替换为实际的发行者
-                    ValidAudience = audience, // 替换为实际的受众
+                    ValidIssuer = options.Issuer,
+                    ValidAudience = options.Audience,
                     ValidateLifetime = false // 允许过期的 Token
                 }, out var securityToken);
 
@@ -115,7 +120,7 @@ namespace Common.Jwt
                 }
                 return principal;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -124,14 +129,12 @@ namespace Common.Jwt
         /// <summary>
         /// 校验accessToken是否过期
         /// </summary>
-        /// <param name="token"></param>
-        /// <param name="issuer"></param>
-        /// <param name="audience"></param>
-        /// <param name="secret"></param>
-        /// <returns></returns>
-        public static ClaimsPrincipal VerifyToken(string token, string issuer, string audience, string secret)
+        /// <param name="token">accessToken</param>
+        /// <param name="options">JWT 配置</param>
+        /// <returns>校验通过返回声明主体,否则返回 null</returns>
+        public static ClaimsPrincipal VerifyToken(string token, JwtTokenOptions options)
         {
-            if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(audience) || string.IsNullOrEmpty(secret))
+            if (string.IsNullOrEmpty(token) || options == null)
             {
                 return null;
             }
@@ -153,9 +156,9 @@ namespace Common.Jwt
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = issuer, // 替换为令牌中使用的发行者
-                    ValidAudience = audience, // 替换为令牌中使用的受众
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret))
+                    ValidIssuer = options.Issuer,
+                    ValidAudience = options.Audience,
+                    IssuerSigningKey = options.GetSigningKey()
                 };
                 // 验证令牌
                 var principal = jwtHandler.ValidateToken(token, validationParameters, out SecurityToken validatedToken);

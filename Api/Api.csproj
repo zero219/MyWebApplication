@@ -4,6 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
+    <UserSecretsId>123d0984-0b39-43a3-9e33-a3933f484c37</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

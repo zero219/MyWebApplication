@@ -3,6 +3,7 @@ using Autofac.Extensions.DependencyInjection;
 using AutoMapper;
 using Bll;
 using Common.IdentityAuth;
+using Common.Jwt;
 using Common.Middleware;
 using Common.RabbitMQ;
 using Common.Redis;
@@ -143,6 +144,15 @@ public class Program
         });
 
         #region 添加jwt验证
+        // 密钥不写进 appsettings.json(那个文件会进版本库),统一从配置链读取:
+        // 生产用环境变量 JwtTokenManagement__Secret,开发用 user-secrets。
+        // 这里做启动期校验:密钥缺失或短于 32 字节时直接启动失败,
+        // 而不是等到用户调登录接口时才抛一个看不出原因的异常。
+        var jwtOptions = builder.Configuration.GetSection(JwtTokenOptions.SectionName).Get<JwtTokenOptions>() ?? new JwtTokenOptions();
+        jwtOptions.Validate();
+        // 供 Controller 通过 IOptions<JwtTokenOptions> 取同一份配置
+        builder.Services.Configure<JwtTokenOptions>(builder.Configuration.GetSection(JwtTokenOptions.SectionName));
+
         builder.Services.AddAuthentication(x =>
         {
             x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -155,16 +165,17 @@ public class Program
                 //验证发行人
                 ValidateIssuer = true,
                 //发行人
-                ValidIssuer = builder.Configuration.GetSection("JwtTokenManagement")["Issuer"],
+                ValidIssuer = jwtOptions.Issuer,
                 //验证订阅人
                 ValidateAudience = true,
                 //订阅人
-                ValidAudience = builder.Configuration.GetSection("JwtTokenManagement")["Audience"],
+                ValidAudience = jwtOptions.Audience,
                 //验证是token否过期
                 ValidateLifetime = true,
                 // 是否开启签名认证
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(builder.Configuration.GetSection("JwtTokenManagement")["Secret"])),
+                // 与签发时走同一个方法取密钥,避免两边编码不一致导致验签失败
+                IssuerSigningKey = jwtOptions.GetSigningKey(),
                 //这个是缓冲过期时间，也就是说，即使我们配置了过期时间，这里也要考虑进去，过期时间+缓冲，默认好像是7分钟，你可以直接设置为0
                 ClockSkew = TimeSpan.Zero,
                 RequireExpirationTime = true,
