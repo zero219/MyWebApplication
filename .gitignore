@@ -339,3 +339,7 @@ ASALocalRun/
 # BeatPulse healthcheck temp database
 healthchecksdb
 .workbuddy/memory/2026-12-26.md
+Api/other.db-shm
+Api/other.db-wal
+Api/routine.db-shm
+Api/routine.db-wal
