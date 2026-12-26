@@ -343,3 +343,4 @@ Api/other.db-shm
 Api/other.db-wal
 Api/routine.db-shm
 Api/routine.db-wal
+.workbuddy/memory/MEMORY.md
