@@ -42,6 +42,7 @@ namespace Api.Controllers
         /// <summary>
         /// 获取所有用户
         /// </summary>
+        /// <param name="userName">按用户名精确查询,留空则返回全部</param>
         /// <returns></returns>
         [HttpGet("users", Name = nameof(GetUsers))]
         public async Task<IActionResult> GetUsers([FromQuery] string userName)
@@ -49,9 +50,14 @@ namespace Api.Controllers
             if (!string.IsNullOrWhiteSpace(userName))
             {
                 var user = await _userManager.FindByNameAsync(userName);
-                return Ok(user);
+                if (user == null)
+                {
+                    return NotFound();
+                }
+                return Ok(user.ToDto());
             }
-            var usersList = await _userManager.Users.ToListAsync();
+            // 投影到 DTO:PasswordHash / SecurityStamp 等敏感列既不会被查进内存,也不会出现在响应里
+            var usersList = await _userManager.Users.Select(UserDto.Projection).ToListAsync();
             return Ok(usersList);
         }
 
@@ -63,8 +69,12 @@ namespace Api.Controllers
         [HttpGet("users/{userId}", Name = nameof(GetUser))]
         public async Task<IActionResult> GetUser(string userId)
         {
-            var usersList = await _userManager.FindByIdAsync(userId);
-            return Ok(usersList);
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            return Ok(user.ToDto());
         }
 
         /// <summary>
@@ -94,7 +104,7 @@ namespace Api.Controllers
                 }
                 return CreatedAtRoute(nameof(GetUser),
                     new { userId = user.Id },
-                    new ApplicationUser() { UserName = userDto.UserName, Email = userDto.Email });
+                    user.ToDto());
 
             }
             catch (Exception e)
@@ -128,7 +138,7 @@ namespace Api.Controllers
                 }
                 return CreatedAtRoute(nameof(GetUser),
                     new { userId = user.Id },
-                    new ApplicationUser() { UserName = userDto.UserName, Email = userDto.Email });
+                    user.ToDto());
             }
             catch (Exception e)
             {
