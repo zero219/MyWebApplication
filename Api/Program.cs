@@ -98,6 +98,10 @@ public class Program
             #endregion
         });
 
+        // 注册响应缓存服务,必须与 app.UseResponseCaching() 成对出现,
+        // 否则中间件解析 IResponseCachingPolicyProvider 时会抛 InvalidOperationException 导致启动失败
+        builder.Services.AddResponseCaching();
+
         builder.Services.AddControllers(setup =>
         {
             //开启请求格式不一致时，返回406状态码
