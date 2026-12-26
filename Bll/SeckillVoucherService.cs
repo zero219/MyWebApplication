@@ -332,7 +332,6 @@ namespace Bll
                     // 减库存
                     seckillVoucher.Stock = seckillVoucher.Stock - 1;
                     _seckillVoucherManager.Update(seckillVoucher);
-                    _seckillVoucherManager.Save();
 
                     voucherOrder.Id = _redisCacheManager.NextId("order");
                     voucherOrder.UserId = userId;
@@ -346,8 +345,9 @@ namespace Bll
                     voucherOrder.UpdateTime = DateTime.Now;
                     // 创建订单
                     _voucherOrderManager.Create(voucherOrder);
-                    _voucherOrderManager.Save();
 
+                    // 不要在这里调 Save():落库由 TransactionDo 统一执行一次 SaveChanges。
+                    // 两个 manager 共用同一个 RoutineDbContext,在这里 Save 等于重复提交。
                     return seckillVoucher;
                 });
                 return "保存成功";
@@ -418,7 +418,6 @@ namespace Bll
                     // 减库存
                     seckillVoucher.Stock = seckillVoucher.Stock - 1;
                     _seckillVoucherManager.Update(seckillVoucher);
-                    _seckillVoucherManager.Save();
 
                     voucherOrder.Id = _redisCacheManager.NextId("order");
                     voucherOrder.UserId = userId;
@@ -432,8 +431,8 @@ namespace Bll
                     voucherOrder.UpdateTime = DateTime.Now;
                     // 创建订单
                     _voucherOrderManager.Create(voucherOrder);
-                    _voucherOrderManager.Save();
 
+                    // 同上:落库统一交给 TransactionDo,这里不要 Save()
                     return seckillVoucher;
                 });
                 return "保存成功";

@@ -135,30 +135,34 @@ namespace Dal
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="t"></param>
-        /// <param name="func"></param>
+        /// <param name="func">
+        /// 业务操作委托。**只负责改状态**(Add / Update / 改属性),不要在委托里调用 Save()。
+        /// 落库统一由本方法在提交前执行一次 SaveChanges 完成;
+        /// 委托里再调 Save 属于重复提交,而且会让事务边界变得难以推理。
+        /// </param>
         /// <returns></returns>
         public T TransactionDo<T>(T t, Func<T, T> func)
         {
-            T result = default(T);
-
+            // 事务对象交给 using 托管:异常时 Dispose 会自动回滚未提交的事务并释放连接,
+            // 不需要手动 Rollback —— 手动 Rollback 在事务尚未开启或已被隐式回滚时会抛
+            // InvalidOperationException,把真正的原始异常盖掉。
+            using var transaction = _context.Database.BeginTransaction();
             try
             {
-                _context.Database.BeginTransaction();
-                result = func(t);
+                var result = func(t);
                 _context.SaveChanges();
-                _context.Database.CommitTransaction();
+                transaction.Commit();
+                return result;
             }
             catch
             {
-                _context.Database.RollbackTransaction();
+                // Rollback 只回滚数据库,EF 内存里的实体仍然是 Modified / Added。
+                // 不清掉的话,同一个 scope 后续任意一次 SaveChanges 都会把已经回滚的变更
+                // 重新提交(后台服务用一个 scope 贯穿整个消费循环,这种污染会真实发生)。
+                _context.ChangeTracker.Clear();
                 // 用 throw; 保留原始堆栈,throw ex 会把栈重置到这一行
                 throw;
             }
-            finally
-            {
-              
-            }
-            return result;
         }
 
         /// <summary>
@@ -166,30 +170,29 @@ namespace Dal
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="t"></param>
-        /// <param name="func"></param>
+        /// <param name="func">
+        /// 业务操作委托。**只负责改状态**(Add / Update / 改属性),不要在委托里调用 SaveAsync()。
+        /// 落库统一由本方法在提交前执行一次 SaveChangesAsync 完成。
+        /// </param>
         /// <returns></returns>
         public async Task<T> TransactionDoAsync<T>(T t, Func<T, Task<T>> func)
         {
-            T result = default(T);
-
+            // 同同步版本:await using 托管事务生命周期,异常时自动回滚 + 释放
+            await using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                await _context.Database.BeginTransactionAsync();
-                result = await func(t);
+                var result = await func(t);
                 await _context.SaveChangesAsync();
-                await _context.Database.CommitTransactionAsync();
+                await transaction.CommitAsync();
+                return result;
             }
             catch
             {
-                await _context.Database.RollbackTransactionAsync();
-                // 用 throw; 保留原始堆栈,throw ex 会把栈重置到这一行
+                // 清掉已回滚的脏状态,避免同 scope 后续 SaveChanges 把它们重新提交
+                _context.ChangeTracker.Clear();
+                // 用 throw; 保留原始堆栈
                 throw;
             }
-            finally
-            {
-               
-            }
-            return result;
         }
         /// <summary>
         /// 保存
