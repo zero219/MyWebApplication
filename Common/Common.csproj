@@ -10,7 +10,9 @@
          显式引用旧版反而会触发 NU1605 包降级警告。 -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="8.1.0" />
-    <PackageReference Include="log4net" Version="2.0.17" />
+    <!-- log4net 2.0.x 有 9 个中危漏洞(NU1902),3.x 才修复。必须与 Api 里的
+         Microsoft.Extensions.Logging.Log4Net.AspNetCore 10.0.0 配套升级。 -->
+    <PackageReference Include="log4net" Version="3.6.0" />
     <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="11.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.34" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
