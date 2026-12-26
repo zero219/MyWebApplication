@@ -373,19 +373,14 @@ public class Program
             {
                 var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
                 logger.LogError(ex, "Database Migration Error!");
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈。写成 throw new Exception(ex.Message) 会把栈重置到这一行
+                throw;
             }
         }
 
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseDeveloperExceptionPage();
-        }
-        else
-        {
-            // 自定义中间件，用于捕捉全局异常
-            app.UseMiddleware<ExceptionHandlingMiddleware>();
-        }
+        // 全局异常处理:开发环境同样走这里,响应格式统一。
+        // 要看堆栈请看日志(中间件会记录完整异常),不再用 DeveloperExceptionPage 渲染 HTML 错误页。
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
         
         // 路由中间件
         app.UseRouting();

@@ -148,9 +148,10 @@ namespace Api.Controllers
                 await _roleManager.DeleteAsync(role);
                 return NoContent();
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
 
         }
@@ -193,11 +194,12 @@ namespace Api.Controllers
                 _dbContext.Database.CommitTransaction();
                 return StatusCode(StatusCodes.Status201Created);
             }
-            catch (Exception ex)
+            catch
             {
                 // 回滚事务
                 _dbContext.Database.RollbackTransaction();
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 

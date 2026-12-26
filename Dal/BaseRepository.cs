@@ -148,10 +148,11 @@ namespace Dal
                 _context.SaveChanges();
                 _context.Database.CommitTransaction();
             }
-            catch (Exception ex)
+            catch
             {
                 _context.Database.RollbackTransaction();
-                throw ex;
+                // 用 throw; 保留原始堆栈,throw ex 会把栈重置到这一行
+                throw;
             }
             finally
             {
@@ -178,10 +179,11 @@ namespace Dal
                 await _context.SaveChangesAsync();
                 await _context.Database.CommitTransactionAsync();
             }
-            catch (Exception ex)
+            catch
             {
                 await _context.Database.RollbackTransactionAsync();
-                throw ex;
+                // 用 throw; 保留原始堆栈,throw ex 会把栈重置到这一行
+                throw;
             }
             finally
             {

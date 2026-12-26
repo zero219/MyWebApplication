@@ -70,9 +70,10 @@ namespace Api.Controllers
 
                 return Ok(new Result<string> { Success = true, Message = "消息订阅成功", Data = consumerTag });
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 

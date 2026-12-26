@@ -176,9 +176,10 @@ namespace Common.Redis
                 this.StrSet(key, JsonConvert.SerializeObject(t), timeSpan);
 
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
             finally
             {
@@ -244,9 +245,10 @@ namespace Common.Redis
                         data.expireTime = time;
                         StrSet(lockKey, JsonConvert.SerializeObject(data), timeSpan);
                     }
-                    catch (Exception ex)
+                    catch
                     {
-                        throw new Exception(ex.Message);
+                        // 用 throw; 保留原始堆栈
+                        throw;
                     }
                     finally
                     {

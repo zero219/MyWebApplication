@@ -352,9 +352,10 @@ namespace Bll
                 });
                 return "保存成功";
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
             finally
             {
@@ -437,9 +438,10 @@ namespace Bll
                 });
                 return "保存成功";
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
             finally
             {

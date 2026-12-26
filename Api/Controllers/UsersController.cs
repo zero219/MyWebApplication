@@ -107,9 +107,10 @@ namespace Api.Controllers
                     user.ToDto());
 
             }
-            catch (Exception e)
+            catch
             {
-                throw new Exception(e.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 
@@ -140,9 +141,10 @@ namespace Api.Controllers
                     new { userId = user.Id },
                     user.ToDto());
             }
-            catch (Exception e)
+            catch
             {
-                throw new Exception(e.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 
@@ -168,9 +170,10 @@ namespace Api.Controllers
                 await _userManager.DeleteAsync(user);
                 return NoContent();
             }
-            catch (Exception e)
+            catch
             {
-                throw new Exception(e.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 
@@ -232,11 +235,12 @@ namespace Api.Controllers
                 _dbContext.Database.CommitTransaction();
                 return StatusCode(StatusCodes.Status201Created);
             }
-            catch (Exception e)
+            catch
             {
                 // 回滚事务
                 _dbContext.Database.RollbackTransaction();
-                throw new Exception(e.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 
@@ -266,10 +270,10 @@ namespace Api.Controllers
                     });
                 return Ok(userClaims);
             }
-            catch (Exception ex)
+            catch
             {
-
-                throw new Exception(ex.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 
@@ -347,11 +351,12 @@ namespace Api.Controllers
 
                 return StatusCode(StatusCodes.Status201Created);
             }
-            catch (Exception e)
+            catch
             {
                 // 回滚事务
                 _dbContext.Database.RollbackTransaction();
-                throw new Exception(e.Message);
+                // 用 throw; 保留原始堆栈
+                throw;
             }
         }
 
